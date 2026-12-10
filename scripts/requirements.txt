@@ -1,0 +1,10 @@
+# Use Python 3.8-3.10 in a virtual environment.
+torch                              # install the CUDA build you need beforehand
+fairseq==0.12.2                    # fairseq-preprocess / fairseq-train / model loading
+numpy<1.24
+sentencepiece>=0.1.99
+
+# Only needed by export_wiki40b.py. If these conflict with fairseq (protobuf etc.),
+# run the export step in a separate environment, then run the rest here.
+tensorflow-cpu>=2.9,<2.13
+tensorflow-datasets>=4.9
