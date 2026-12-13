@@ -54,15 +54,20 @@ prepare() {
   python "$HERE/prepare_lm_data.py" subsample --root "$ROOT" \
       --budgets "${BUDGETS[@]}" --valid-tokens "$VALID_TOKENS"
 
-  # --- 4. fairseq-preprocess; every size reuses the dictionary of "full" ---
-  for B in "${BUDGETS[@]}"; do
+  # --- 4. fairseq-preprocess; every size reuses one dictionary ---
+  # BUDGETS has no "full" entry, so the dictionary is built from the largest budget
+  # (processed first, hence the descending loop) and reused by the smaller ones.
+  local dict=""
+  for ((i=${#BUDGETS[@]}-1; i>=0; i--)); do
+    local B=${BUDGETS[i]}
     [[ -s $ROOT/data/$B/train.spm ]] || continue
     local args=(--only-source --workers "$WORKERS"
                 --trainpref "$ROOT/data/$B/train.spm"
                 --validpref "$ROOT/raw/valid.spm"
                 --destdir "$ROOT/data/$B/bin")
-    [[ $B == full ]] || args+=(--srcdict "$ROOT/data/full/bin/dict.txt")
+    [[ -z $dict ]] || args+=(--srcdict "$dict")
     fairseq-preprocess "${args[@]}"
+    [[ -n $dict ]] || dict=$ROOT/data/$B/bin/dict.txt
   done
 }
 

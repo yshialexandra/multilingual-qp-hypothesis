@@ -65,10 +65,6 @@ model_cross_val = function(form, df, d_var, mixed_effects, num_folds=10){
       model = lm(as.formula(form), data = trainData)
     }
 
-    stdev = sigma(model)
-    densities <- log(dnorm(testData[[d_var]],
-                          mean=predict(model, newdata=testData),
-                          sd=stdev))
 
     estimates <- c(estimates, densities)
   }
