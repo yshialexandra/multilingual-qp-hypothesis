@@ -124,7 +124,8 @@ def main():
         for w in words:
             # SentencePiece never merges across whitespace, so encoding word by
             # word gives the same pieces as encoding the whole passage.
-            pieces = sp.encode(w["word.x"], out_type=str)
+            # Same encoding as prepare_lm_data.py: out-of-vocabulary pieces -> "<unk>".
+            pieces = [sp.id_to_piece(i) for i in sp.encode(w["word.x"])]
             if not pieces:
                 spans.append((len(seq) - 1, len(seq) - 1))
                 continue

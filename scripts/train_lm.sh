@@ -37,6 +37,11 @@ UPDATE_FREQ=${UPDATE_FREQ:-16}
 SEED=${SEED:-1}
 WORKERS=${WORKERS:-16}
 
+# torch >= 2.6 loads checkpoints with weights_only=True by default. fairseq 0.12.2 checkpoints
+# loaded fine that way in a test with torch 2.8 (resume + eval), but anything non-tensor in a
+# checkpoint would be rejected; this restores the old behaviour as a safeguard.
+export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
+
 mkdir -p "$ROOT/raw" "$ROOT/spm" "$ROOT/data"
 
 prepare() {
@@ -66,6 +71,9 @@ prepare() {
                 --validpref "$ROOT/raw/valid.spm"
                 --destdir "$ROOT/data/$B/bin")
     [[ -z $dict ]] || args+=(--srcdict "$dict")
+    # Rebuild from scratch: fairseq-preprocess refuses to overwrite an existing dict.txt,
+    # and a stale bin/ would not match the train.spm just written by subsample.
+    rm -rf "$ROOT/data/$B/bin"
     fairseq-preprocess "${args[@]}"
     [[ -n $dict ]] || dict=$ROOT/data/$B/bin/dict.txt
   done

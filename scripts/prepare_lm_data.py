@@ -32,7 +32,10 @@ def encode(sp, src, dst, cap=0):
     counts, total = [], 0
     with open(src, encoding="utf-8") as fi, open(dst, "w", encoding="utf-8") as fo:
         for line in fi:
-            pieces = sp.encode(line.rstrip("\n"), out_type=str)
+            # Go through ids: out_type=str returns the raw text for out-of-vocabulary
+            # pieces, which would put rare characters into the fairseq dictionary
+            # (vocabulary > 32k). id_to_piece maps them to "<unk>" instead.
+            pieces = [sp.id_to_piece(i) for i in sp.encode(line.rstrip("\n"))]
             if not pieces:
                 continue
             fo.write(" ".join(pieces) + "\n")
